@@ -34,7 +34,7 @@ struct HomeView: View {
                     libraryBody
                 }
             }
-            .navigationTitle("PdfCraft")
+            .navigationTitle("Laidfolio")
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     NavigationLink {

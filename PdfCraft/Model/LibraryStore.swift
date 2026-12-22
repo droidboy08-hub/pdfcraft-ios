@@ -181,7 +181,7 @@ final class LibraryStore: ObservableObject {
             )
         } catch {
             scope.stop()
-            errorMessage = "PdfCraft could not import “\(name)”."
+            errorMessage = "Laidfolio could not import “\(name)”."
         }
     }
 
@@ -203,13 +203,13 @@ final class LibraryStore: ObservableObject {
             prepared = try prepare(source: url, sourceScope: sourceScope, ownedCopyPath: ownedCopyPath)
         } catch {
             sourceScope.stop()
-            errorMessage = "PdfCraft could not keep a copy of “\(name)”."
+            errorMessage = "Laidfolio could not keep a copy of “\(name)”."
             return
         }
 
         guard let document = PDFDocument(url: prepared.url) else {
             prepared.scope.stop()
-            errorMessage = "“\(name)” is not a PDF PdfCraft can read."
+            errorMessage = "“\(name)” is not a PDF Laidfolio can read."
             return
         }
 
@@ -370,7 +370,7 @@ final class LibraryStore: ObservableObject {
     }
 
     private func deleteOwnedCopy(path: String?) {
-        guard let path, path.contains("/PdfCraft/Imports/") else { return }
+        guard let path, path.contains("/Laidfolio/Imports/") else { return }
         try? FileManager.default.removeItem(atPath: path)
     }
 
@@ -400,7 +400,7 @@ final class LibraryStore: ObservableObject {
     private static func supportFolder() -> URL {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
             ?? URL(fileURLWithPath: NSTemporaryDirectory())
-        let folder = base.appendingPathComponent("PdfCraft", isDirectory: true)
+        let folder = base.appendingPathComponent("Laidfolio", isDirectory: true)
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         return folder
     }

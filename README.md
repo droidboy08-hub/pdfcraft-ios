@@ -1,8 +1,8 @@
-# PdfCraft for iOS
+# Laidfolio
 
-A PDF reader for iPhone and iPad. Open `PdfCraft.xcodeproj` in Xcode and run it.
+A PDF reader for iPhone and iPad. The name on the home screen is Laidfolio. Open `PdfCraft.xcodeproj` in Xcode and run it. The Xcode project file still uses that name so the same file opens.
 
-This is a new SwiftUI app aimed at the same job as [PdfCraft for Android](https://github.com/bearcraft-studios/pdfcraft-android). The Android app draws pages with a Rust engine and a Kotlin interface. This target draws pages with Apple PDFKit, so it builds in Xcode without Rust. The Rust library is not linked yet. See [the engine script](scripts/build-rust-engine.sh) when you want that work to start.
+This is a new SwiftUI app aimed at the same job as [PdfCraft for Android](https://github.com/bearcraft-studios/pdfcraft-android). The Android app draws pages with a Rust engine and a Kotlin interface. This target draws pages with Apple PDFKit, so it builds in Xcode without Rust. The Rust library is not linked yet. See [the engine script](scripts/build-rust-engine.sh) when you want that work to start. PdfCraft stays the name of the upstream project.
 
 The Swift code here is MIT. Put your own name on the copyright line in `LICENSE` before you ship.
 
@@ -13,7 +13,7 @@ Xcode runs on macOS. Copy this `pdfcraft-ios` folder to the Mac if this copy is 
 1. Install Xcode 16 or newer from the Mac App Store. Open it once and let it install the extra components.
 2. Double-click `PdfCraft.xcodeproj`.
 3. Select the **PdfCraft** target, open **Signing & Capabilities**, and choose your **Team**. A free Apple ID is enough to run on the simulator and on your own phone. The paid Apple Developer Program ($99/year) is what you need later to upload to the App Store.
-4. Change the bundle id `app.pdfcraft.ios` to one you control, such as `com.yourname.pdfcraft`. Do this before you create the App Store record. The placeholder is not registered to you.
+4. The bundle id placeholder is `app.laidfolio.ios`. Change it to one you control, such as `com.yourname.laidfolio`, before you create the App Store record. The placeholder is not registered to you.
 5. Pick an iPhone or iPad simulator in the toolbar and press Run.
 
 iOS 17 or newer.

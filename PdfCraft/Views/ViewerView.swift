@@ -307,7 +307,7 @@ private struct DocumentInfoSheet: View {
                     )
                 }
                 if opened.isLocalCopy {
-                    Text("This file is a copy stored in PdfCraft. Deleting it from the library removes that copy.")
+                    Text("This file is a copy stored in Laidfolio. Deleting it from the library removes that copy.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }

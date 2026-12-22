@@ -5,7 +5,7 @@ struct AboutView: View {
         List {
             Section {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("PdfCraft")
+                    Text("Laidfolio")
                         .font(.title2.bold())
                     Text("Version \(versionText)")
                         .font(.subheadline)

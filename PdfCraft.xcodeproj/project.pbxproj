@@ -249,7 +249,8 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = PdfCraft/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = PdfCraft;
+				INFOPLIST_KEY_CFBundleDisplayName = Laidfolio;
+				INFOPLIST_KEY_CFBundleName = Laidfolio;
 				INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UIFileSharingEnabled = YES;
@@ -261,7 +262,7 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 0.1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = app.pdfcraft.ios;
+				PRODUCT_BUNDLE_IDENTIFIER = app.laidfolio.ios;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTS_MACCATALYST = NO;
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -280,7 +281,8 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = PdfCraft/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = PdfCraft;
+				INFOPLIST_KEY_CFBundleDisplayName = Laidfolio;
+				INFOPLIST_KEY_CFBundleName = Laidfolio;
 				INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UIFileSharingEnabled = YES;
@@ -292,7 +294,7 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 0.1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = app.pdfcraft.ios;
+				PRODUCT_BUNDLE_IDENTIFIER = app.laidfolio.ios;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTS_MACCATALYST = NO;
 				SWIFT_EMIT_LOC_STRINGS = YES;
