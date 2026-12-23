@@ -1,6 +1,5 @@
 import Combine
 import Foundation
-import PDFKit
 
 enum Pref {
     static let night = "nightMode"
@@ -19,14 +18,6 @@ enum PageLayout: String, CaseIterable, Identifiable {
         case .continuous: "Continuous"
         case .single: "Single page"
         case .twoPages: "Two pages"
-        }
-    }
-
-    var pdfMode: PDFDisplayMode {
-        switch self {
-        case .continuous: .singlePageContinuous
-        case .single: .singlePage
-        case .twoPages: .twoUpContinuous
         }
     }
 
@@ -66,11 +57,11 @@ final class ScopeHold {
 final class OpenedPdf: ObservableObject, Identifiable {
     let id = UUID()
     let recentID: UUID
-    let document: PDFDocument
+    let info: DocumentInfo
     let name: String
     let byteCount: Int64
     let isLocalCopy: Bool
-    /// Retained so a security-scoped file stays readable while the document is open.
+    /// Retained so a security-scoped file stays readable while the engine has the document open.
     private let scope: ScopeHold
 
     @Published var pageIndex: Int
@@ -78,6 +69,8 @@ final class OpenedPdf: ObservableObject, Identifiable {
     @Published var layout: PageLayout
 
     var url: URL { scope.url }
+    var docID: UInt64 { info.id }
+    var pageCount: Int { info.pages.count }
 
     var title: String {
         let base = (name as NSString).deletingPathExtension
@@ -86,7 +79,7 @@ final class OpenedPdf: ObservableObject, Identifiable {
 
     init(
         recentID: UUID,
-        document: PDFDocument,
+        info: DocumentInfo,
         name: String,
         byteCount: Int64,
         isLocalCopy: Bool,
@@ -94,7 +87,7 @@ final class OpenedPdf: ObservableObject, Identifiable {
         pageIndex: Int
     ) {
         self.recentID = recentID
-        self.document = document
+        self.info = info
         self.name = name
         self.byteCount = byteCount
         self.isLocalCopy = isLocalCopy
@@ -102,5 +95,10 @@ final class OpenedPdf: ObservableObject, Identifiable {
         self.pageIndex = pageIndex
         nightMode = UserDefaults.standard.bool(forKey: Pref.night)
         layout = PageLayout.stored()
+    }
+
+    deinit {
+        let doc = info.id
+        EngineHub.shared.close(doc: doc)
     }
 }

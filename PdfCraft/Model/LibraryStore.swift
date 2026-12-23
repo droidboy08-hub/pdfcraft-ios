@@ -1,6 +1,5 @@
 import Combine
 import Foundation
-import PDFKit
 
 struct RecentDocument: Codable, Identifiable {
     var id: UUID
@@ -36,7 +35,7 @@ final class LibraryStore: ObservableObject {
 
     private let fileURL: URL
     private var pending: PendingOpen?
-    private var presentTask: Task<Void, Never>?
+    private var openToken = UUID()
     private var saveTask: Task<Void, Never>?
 
     init() {
@@ -97,22 +96,23 @@ final class LibraryStore: ObservableObject {
 
     func submitPassword(_ password: String) {
         guard let current = pending else { return }
-        guard current.document.unlock(withPassword: password) else {
-            passwordMessage = "That password did not unlock this PDF."
-            return
-        }
-        passwordMessage = nil
-        pending = nil
-        lockedFile = nil
-        presentTask?.cancel()
-        presentTask = Task { @MainActor in
-            try? await Task.sleep(nanoseconds: 300_000_000)
-            guard !Task.isCancelled else { return }
-            self.finish(current)
+        let token = openToken
+        Task {
+            await self.beginOpen(
+                token: token,
+                prepared: current.prepared,
+                name: current.name,
+                fingerprint: current.fingerprint,
+                bytes: current.bytes,
+                recentID: current.recentID,
+                password: password
+            )
         }
     }
 
     func cancelPassword() {
+        // A password attempt still running sees the new token and closes whatever it opened.
+        openToken = UUID()
         pending = nil
         lockedFile = nil
         passwordMessage = nil
@@ -126,7 +126,6 @@ final class LibraryStore: ObservableObject {
     }
 
     func close() {
-        presentTask?.cancel()
         saveTask?.cancel()
         if let opened, let index = recents.firstIndex(where: { $0.id == opened.recentID }) {
             recents[index].lastPageIndex = opened.pageIndex
@@ -192,7 +191,6 @@ final class LibraryStore: ObservableObject {
         recentID: UUID?,
         fingerprint: String?
     ) {
-        presentTask?.cancel()
         let name = displayName.isEmpty ? "Document.pdf" : displayName
         let sourceScope = ScopeHold(url: url)
         let fp = fingerprint ?? self.fingerprint(of: url)
@@ -207,38 +205,100 @@ final class LibraryStore: ObservableObject {
             return
         }
 
-        guard let document = PDFDocument(url: prepared.url) else {
+        let token = UUID()
+        openToken = token
+        pending = nil
+        lockedFile = nil
+        Task {
+            await self.beginOpen(
+                token: token,
+                prepared: prepared,
+                name: name,
+                fingerprint: fp,
+                bytes: bytes,
+                recentID: recentID,
+                password: nil
+            )
+        }
+    }
+
+    private func beginOpen(
+        token: UUID,
+        prepared: PreparedFile,
+        name: String,
+        fingerprint: String,
+        bytes: Int64,
+        recentID: UUID?,
+        password: String?
+    ) async {
+        let openedInfo: DocumentInfo
+        do {
+            openedInfo = try await EngineHub.shared.open(path: prepared.url.path, password: password)
+        } catch let error as EngineOpenError {
+            guard token == openToken else {
+                prepared.scope.stop()
+                return
+            }
+            switch error {
+            case .needsPassword:
+                pending = PendingOpen(
+                    prepared: prepared,
+                    name: name,
+                    fingerprint: fingerprint,
+                    bytes: bytes,
+                    recentID: recentID
+                )
+                passwordMessage = nil
+                lockedFile = LockedFile(name: (name as NSString).deletingPathExtension)
+            case .wrongPassword:
+                passwordMessage = "That password did not unlock this PDF."
+            case .message(let message):
+                prepared.scope.stop()
+                pending = nil
+                lockedFile = nil
+                errorMessage = message
+            }
+            return
+        } catch {
+            guard token == openToken else {
+                prepared.scope.stop()
+                return
+            }
             prepared.scope.stop()
+            pending = nil
+            lockedFile = nil
             errorMessage = "“\(name)” is not a PDF Laidfolio can read."
             return
         }
 
+        guard token == openToken else {
+            EngineHub.shared.close(doc: openedInfo.id)
+            prepared.scope.stop()
+            return
+        }
+
         let pendingOpen = PendingOpen(
-            document: document,
             prepared: prepared,
             name: name,
-            fingerprint: fp,
+            fingerprint: fingerprint,
             bytes: bytes,
             recentID: recentID
         )
-        if document.isLocked {
-            pending = pendingOpen
-            passwordMessage = nil
-            lockedFile = LockedFile(name: (name as NSString).deletingPathExtension)
-            return
-        }
-        finish(pendingOpen)
+        passwordMessage = nil
+        lockedFile = nil
+        finish(pendingOpen, info: openedInfo)
+        pending = nil
     }
 
-    private func finish(_ pendingOpen: PendingOpen) {
-        let count = pendingOpen.document.pageCount
+    private func finish(_ pendingOpen: PendingOpen, info: DocumentInfo) {
+        let count = info.pages.count
         let savedPage = savedPageIndex(for: pendingOpen)
         let pageIndex = count == 0 ? 0 : min(max(0, savedPage), count - 1)
-        let recentID = upsert(pendingOpen, pageCount: count)
+        let recentID = upsert(pendingOpen, pageCount: count, encrypted: info.encrypted)
 
         opened = OpenedPdf(
             recentID: recentID,
-            document: pendingOpen.document,
+            info: info,
             name: pendingOpen.name,
             byteCount: pendingOpen.bytes,
             isLocalCopy: pendingOpen.prepared.ownedCopyPath != nil,
@@ -257,7 +317,7 @@ final class LibraryStore: ObservableObject {
         return 0
     }
 
-    private func upsert(_ pendingOpen: PendingOpen, pageCount: Int) -> UUID {
+    private func upsert(_ pendingOpen: PendingOpen, pageCount: Int, encrypted: Bool) -> UUID {
         let match = recents.firstIndex { $0.id == pendingOpen.recentID }
             ?? recents.firstIndex { $0.fingerprint == pendingOpen.fingerprint }
         if let match {
@@ -270,7 +330,7 @@ final class LibraryStore: ObservableObject {
             recents[match].lastOpened = Date()
             recents[match].pageCount = pageCount
             recents[match].byteCount = pendingOpen.bytes
-            recents[match].isEncrypted = pendingOpen.document.isEncrypted
+            recents[match].isEncrypted = encrypted
             if previousCopy != pendingOpen.prepared.ownedCopyPath {
                 deleteOwnedCopy(path: previousCopy)
             }
@@ -290,7 +350,7 @@ final class LibraryStore: ObservableObject {
             pageCount: pageCount,
             byteCount: pendingOpen.bytes,
             starred: false,
-            isEncrypted: pendingOpen.document.isEncrypted
+            isEncrypted: encrypted
         )
         recents.insert(item, at: 0)
         capRecents()
@@ -414,7 +474,6 @@ private struct PreparedFile {
 }
 
 private struct PendingOpen {
-    let document: PDFDocument
     let prepared: PreparedFile
     let name: String
     let fingerprint: String

@@ -7,7 +7,7 @@ Do this on a Mac after the app runs on a device and you are happy with the reade
 1. Enroll in the [Apple Developer Program](https://developer.apple.com/programs/) ($99/year). A free Apple ID cannot upload a build.
 2. In Xcode, set the PdfCraft target's Team to that account. The target name in Xcode is still PdfCraft. The name on the phone is Laidfolio.
 3. Set the bundle id to a reverse-DNS id you own. The project placeholder is `app.laidfolio.ios`, and it is not registered to you. Create the same id under Certificates, Identifiers & Profiles if Xcode does not create it for you.
-4. Leave the export-compliance answer as it is. `Info.plist` sets `ITSAppUsesNonExemptEncryption` to false because the app does not add its own encryption. Password-protected PDFs use the system.
+4. Leave the export-compliance answer as it is. `Info.plist` sets `ITSAppUsesNonExemptEncryption` to false. The app does not add its own encryption. A password-protected PDF is opened by the engine with the password the reader types.
 
 ## Listing
 
@@ -34,4 +34,4 @@ Review usually takes from a day to a few days. If they reject it, the message in
 
 ## Before you call it the full Android app
 
-This build is a reader. Comments, forms, editing, scan, and the Rust engine are not in it. Describe the listing as what this build actually does.
+This build is a reader on the PdfCraft engine: open, scroll, zoom, links, find, outline, thumbnails, and night mode. Comments, forms, editing, scan, and export are not screens in it yet. Describe the listing as what this build actually does.

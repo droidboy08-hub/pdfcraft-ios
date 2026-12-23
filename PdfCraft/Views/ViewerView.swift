@@ -1,4 +1,3 @@
-import PDFKit
 import SwiftUI
 
 struct ViewerView: View {
@@ -7,38 +6,32 @@ struct ViewerView: View {
 
     @State private var showFind = false
     @State private var query = ""
-    @State private var hits: [PDFSelection] = []
+    @State private var hits: [FindHit] = []
     @State private var hitIndex = 0
     @State private var didSearch = false
-    @State private var highlightToken = 0
     @State private var showOutline = false
     @State private var showPages = false
     @State private var showInfo = false
     @State private var showJump = false
     @State private var jumpText = ""
+    @State private var copiedNote: String?
+    @State private var searchTask: Task<Void, Never>?
 
     var body: some View {
-        let count = opened.document.pageCount
+        let count = opened.pageCount
         VStack(spacing: 0) {
             topBar
-            Group {
-                if count == 0 {
-                    ContentUnavailableView(
-                        "No pages",
-                        systemImage: "doc",
-                        description: Text("This PDF has no pages.")
-                    )
-                } else {
-                    PDFKitView(
-                        document: opened.document,
-                        pageIndex: $opened.pageIndex,
-                        layout: opened.layout,
-                        nightMode: opened.nightMode,
-                        highlights: hits,
-                        currentHit: currentHit,
-                        highlightToken: highlightToken
-                    )
-                    .modifier(NightInvert(enabled: opened.nightMode))
+            ZStack(alignment: .bottom) {
+                EngineReader(opened: opened, hits: hits, hitIndex: hitIndex) { text in
+                    copiedNote = "Copied “\(text)”"
+                }
+                if let copiedNote {
+                    Text(copiedNote)
+                        .font(.footnote)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 8)
+                        .background(.ultraThinMaterial, in: Capsule())
+                        .padding(.bottom, 8)
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -55,16 +48,24 @@ struct ViewerView: View {
         .onChange(of: opened.layout) { _, newValue in
             newValue.save()
         }
+        .onChange(of: copiedNote) { _, note in
+            guard note != nil else { return }
+            Task {
+                try? await Task.sleep(nanoseconds: 1_200_000_000)
+                copiedNote = nil
+            }
+        }
         .onDisappear {
+            searchTask?.cancel()
             library.remember(opened)
         }
         .sheet(isPresented: $showOutline) {
-            OutlineSheet(nodes: OutlineTree.build(opened.document)) { page in
+            OutlineSheet(docID: opened.docID) { page in
                 opened.pageIndex = page
             }
         }
         .sheet(isPresented: $showPages) {
-            PagesSheet(document: opened.document, currentIndex: opened.pageIndex) { page in
+            PagesSheet(docID: opened.docID, pages: opened.info.pages, currentIndex: opened.pageIndex) { page in
                 opened.pageIndex = page
             }
         }
@@ -77,7 +78,7 @@ struct ViewerView: View {
             Button("Go") { jump() }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("Enter a page from 1 to \(max(opened.document.pageCount, 1)).")
+            Text("Enter a page from 1 to \(max(count, 1)).")
         }
     }
 
@@ -224,59 +225,61 @@ struct ViewerView: View {
 
     private func pageLabel(pageCount: Int) -> String {
         guard pageCount > 0 else { return "No pages" }
-        return "\(opened.pageIndex + 1) of \(pageCount)"
-    }
-
-    private var currentHit: PDFSelection? {
-        guard hits.indices.contains(hitIndex) else { return nil }
-        return hits[hitIndex]
+        let index = min(opened.pageIndex, pageCount - 1)
+        let label = opened.info.pages[index].label
+        if label.isEmpty || label == "\(index + 1)" {
+            return "\(index + 1) of \(pageCount)"
+        }
+        return "\(label) · \(index + 1) of \(pageCount)"
     }
 
     private func runSearch() {
         let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
         didSearch = true
+        searchTask?.cancel()
         guard !trimmed.isEmpty else {
             hits = []
             hitIndex = 0
-            highlightToken += 1
             return
         }
-        hits = opened.document.findString(trimmed, withOptions: .caseInsensitive)
-        hitIndex = 0
-        highlightToken += 1
+        let doc = opened.docID
+        let count = opened.pageCount
+        searchTask = Task {
+            var found: [FindHit] = []
+            for page in 0..<count {
+                if Task.isCancelled { return }
+                let pageHits = (try? await EngineHub.shared.find(doc: doc, page: page, query: trimmed)) ?? []
+                for hit in pageHits {
+                    found.append(FindHit(page: page, rects: EngineRaster.rects(from: hit.rects)))
+                }
+            }
+            if Task.isCancelled { return }
+            hits = found
+            hitIndex = 0
+            if let first = found.first {
+                opened.pageIndex = first.page
+            }
+        }
     }
 
     private func step(_ delta: Int) {
         guard !hits.isEmpty else { return }
         hitIndex = (hitIndex + delta + hits.count) % hits.count
-        highlightToken += 1
+        opened.pageIndex = hits[hitIndex].page
     }
 
     private func clearSearch() {
+        searchTask?.cancel()
         query = ""
         hits = []
         hitIndex = 0
         didSearch = false
-        highlightToken += 1
     }
 
     private func jump() {
-        guard let number = Int(jumpText), opened.document.pageCount > 0 else { return }
-        let clamped = min(max(number, 1), opened.document.pageCount)
+        guard let number = Int(jumpText), opened.pageCount > 0 else { return }
+        let clamped = min(max(number, 1), opened.pageCount)
         opened.pageIndex = clamped - 1
-    }
-}
-
-private struct NightInvert: ViewModifier {
-    var enabled: Bool
-
-    @ViewBuilder
-    func body(content: Content) -> some View {
-        if enabled {
-            content.colorInvert()
-        } else {
-            content
-        }
     }
 }
 
@@ -287,24 +290,24 @@ private struct DocumentInfoSheet: View {
     var body: some View {
         NavigationStack {
             Form {
-                if let title = attribute(.titleAttribute) {
+                if let title = text(opened.info.title) {
                     LabeledContent("Title", value: title)
                 }
-                if let author = attribute(.authorAttribute) {
+                if let author = text(opened.info.author) {
                     LabeledContent("Author", value: author)
                 }
                 LabeledContent("File", value: opened.name)
-                LabeledContent("Pages", value: "\(opened.document.pageCount)")
-                LabeledContent(
-                    "PDF",
-                    value: "\(opened.document.majorVersion).\(opened.document.minorVersion)"
-                )
-                LabeledContent("Encrypted", value: opened.document.isEncrypted ? "Yes" : "No")
+                LabeledContent("Pages", value: "\(opened.pageCount)")
+                LabeledContent("PDF", value: opened.info.pdfVersion)
+                LabeledContent("Encrypted", value: opened.info.encrypted ? "Yes" : "No")
                 if opened.byteCount > 0 {
                     LabeledContent(
                         "Size",
                         value: ByteCountFormatter.string(fromByteCount: opened.byteCount, countStyle: .file)
                     )
+                }
+                if let reason = text(opened.info.readOnlyReason) {
+                    LabeledContent("Editing", value: reason)
                 }
                 if opened.isLocalCopy {
                     Text("This file is a copy stored in Laidfolio. Deleting it from the library removes that copy.")
@@ -323,8 +326,8 @@ private struct DocumentInfoSheet: View {
         .presentationDetents([.medium, .large])
     }
 
-    private func attribute(_ key: PDFDocumentAttribute) -> String? {
-        guard let value = opened.document.documentAttributes?[AnyHashable(key)] as? String else { return nil }
+    private func text(_ value: String?) -> String? {
+        guard let value else { return nil }
         let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
         return trimmed.isEmpty ? nil : trimmed
     }

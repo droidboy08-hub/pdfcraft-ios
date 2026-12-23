@@ -1,4 +1,3 @@
-import PDFKit
 import SwiftUI
 
 struct OutlineNode: Identifiable {
@@ -9,45 +8,54 @@ struct OutlineNode: Identifiable {
 }
 
 enum OutlineTree {
-    static func build(_ document: PDFDocument) -> [OutlineNode] {
-        guard let root = document.outlineRoot else { return [] }
-        return children(of: root, in: document)
-    }
-
-    private static func children(of outline: PDFOutline, in document: PDFDocument) -> [OutlineNode] {
-        var nodes: [OutlineNode] = []
-        for index in 0..<outline.numberOfChildren {
-            guard let child = outline.child(at: index) else { continue }
-            let trimmed = child.label?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-            nodes.append(
-                OutlineNode(
-                    title: trimmed.isEmpty ? "Untitled" : trimmed,
-                    pageIndex: pageIndex(of: child, in: document),
-                    children: children(of: child, in: document)
+    /// The engine returns bookmarks flattened in reading order. Level 0 is the top.
+    static func build(_ entries: [OutlineEntry]) -> [OutlineNode] {
+        guard let root = entries.map(\.level).min() else { return [] }
+        var index = 0
+        func read(level: UInt32) -> [OutlineNode] {
+            var nodes: [OutlineNode] = []
+            while index < entries.count, entries[index].level == level {
+                let entry = entries[index]
+                index += 1
+                let children = read(level: level + 1)
+                let title = entry.title.trimmingCharacters(in: .whitespacesAndNewlines)
+                let page = entry.page.map { Int($0) }
+                nodes.append(
+                    OutlineNode(
+                        title: title.isEmpty ? "Untitled" : title,
+                        pageIndex: page,
+                        children: children
+                    )
                 )
-            )
+            }
+            return nodes
         }
-        return nodes
-    }
-
-    private static func pageIndex(of outline: PDFOutline, in document: PDFDocument) -> Int? {
-        guard let page = outline.destination?.page else { return nil }
-        let index = document.index(for: page)
-        guard index != NSNotFound, index >= 0, index < document.pageCount else { return nil }
-        return index
+        return read(level: root)
     }
 }
 
 struct OutlineSheet: View {
-    let nodes: [OutlineNode]
+    let docID: UInt64
     let onPick: (Int) -> Void
 
     @Environment(\.dismiss) private var dismiss
+    @State private var nodes: [OutlineNode] = []
+    @State private var loaded = false
+    @State private var failed = false
 
     var body: some View {
         NavigationStack {
             Group {
-                if nodes.isEmpty {
+                if !loaded {
+                    ProgressView()
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                } else if failed {
+                    ContentUnavailableView(
+                        "Contents unavailable",
+                        systemImage: "list.bullet",
+                        description: Text("Laidfolio could not read the table of contents.")
+                    )
+                } else if nodes.isEmpty {
                     ContentUnavailableView(
                         "No contents",
                         systemImage: "list.bullet",
@@ -70,6 +78,16 @@ struct OutlineSheet: View {
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Done") { dismiss() }
+                }
+            }
+            .task {
+                do {
+                    let entries = try await EngineHub.shared.outline(doc: docID)
+                    nodes = OutlineTree.build(entries)
+                    loaded = true
+                } catch {
+                    failed = true
+                    loaded = true
                 }
             }
         }

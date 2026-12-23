@@ -10,13 +10,14 @@
 		E10000000000000000000021 /* PdfCraftApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = E10000000000000000000020 /* PdfCraftApp.swift */; };
 		E10000000000000000000023 /* LibraryStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = E10000000000000000000022 /* LibraryStore.swift */; };
 		E10000000000000000000025 /* OpenedPdf.swift in Sources */ = {isa = PBXBuildFile; fileRef = E10000000000000000000024 /* OpenedPdf.swift */; };
-		E10000000000000000000027 /* RustEngineBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = E10000000000000000000026 /* RustEngineBridge.swift */; };
 		E10000000000000000000029 /* AboutView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E10000000000000000000028 /* AboutView.swift */; };
 		E1000000000000000000002B /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1000000000000000000002A /* HomeView.swift */; };
 		E1000000000000000000002D /* OutlineSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1000000000000000000002C /* OutlineSheet.swift */; };
 		E1000000000000000000002F /* PagesSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1000000000000000000002E /* PagesSheet.swift */; };
-		E10000000000000000000031 /* PDFKitView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E10000000000000000000030 /* PDFKitView.swift */; };
 		E10000000000000000000033 /* ViewerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E10000000000000000000032 /* ViewerView.swift */; };
+		E10000000000000000000041 /* EngineHub.swift in Sources */ = {isa = PBXBuildFile; fileRef = E10000000000000000000040 /* EngineHub.swift */; };
+		E10000000000000000000043 /* pdfcraft_android.swift in Sources */ = {isa = PBXBuildFile; fileRef = E10000000000000000000042 /* pdfcraft_android.swift */; };
+		E10000000000000000000045 /* EnginePageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E10000000000000000000044 /* EnginePageView.swift */; };
 		E10000000000000000000036 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = E10000000000000000000035 /* PrivacyInfo.xcprivacy */; };
 		E10000000000000000000038 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = E10000000000000000000037 /* Assets.xcassets */; };
 /* End PBXBuildFile section */
@@ -26,13 +27,17 @@
 		E10000000000000000000020 /* PdfCraftApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PdfCraftApp.swift; sourceTree = "<group>"; };
 		E10000000000000000000022 /* LibraryStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryStore.swift; sourceTree = "<group>"; };
 		E10000000000000000000024 /* OpenedPdf.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenedPdf.swift; sourceTree = "<group>"; };
-		E10000000000000000000026 /* RustEngineBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RustEngineBridge.swift; sourceTree = "<group>"; };
 		E10000000000000000000028 /* AboutView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AboutView.swift; sourceTree = "<group>"; };
 		E1000000000000000000002A /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
 		E1000000000000000000002C /* OutlineSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OutlineSheet.swift; sourceTree = "<group>"; };
 		E1000000000000000000002E /* PagesSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PagesSheet.swift; sourceTree = "<group>"; };
-		E10000000000000000000030 /* PDFKitView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PDFKitView.swift; sourceTree = "<group>"; };
 		E10000000000000000000032 /* ViewerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewerView.swift; sourceTree = "<group>"; };
+		E10000000000000000000040 /* EngineHub.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EngineHub.swift; sourceTree = "<group>"; };
+		E10000000000000000000042 /* pdfcraft_android.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = pdfcraft_android.swift; sourceTree = "<group>"; };
+		E10000000000000000000044 /* EnginePageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EnginePageView.swift; sourceTree = "<group>"; };
+		E10000000000000000000048 /* pdfcraft_androidFFI.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = pdfcraft_androidFFI.h; sourceTree = "<group>"; };
+		E10000000000000000000049 /* pdfcraft_androidFFI.modulemap */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.module-map"; path = pdfcraft_androidFFI.modulemap; sourceTree = "<group>"; };
+		E1000000000000000000004A /* engine.rev */ = {isa = PBXFileReference; lastKnownFileType = text; path = engine.rev; sourceTree = "<group>"; };
 		E10000000000000000000034 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		E10000000000000000000035 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		E10000000000000000000037 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -91,9 +96,21 @@
 		E10000000000000000000012 /* Engine */ = {
 			isa = PBXGroup;
 			children = (
-				E10000000000000000000026 /* RustEngineBridge.swift */,
+				E10000000000000000000040 /* EngineHub.swift */,
+				E1000000000000000000004B /* Generated */,
 			);
 			path = Engine;
+			sourceTree = "<group>";
+		};
+		E1000000000000000000004B /* Generated */ = {
+			isa = PBXGroup;
+			children = (
+				E1000000000000000000004A /* engine.rev */,
+				E10000000000000000000042 /* pdfcraft_android.swift */,
+				E10000000000000000000048 /* pdfcraft_androidFFI.h */,
+				E10000000000000000000049 /* pdfcraft_androidFFI.modulemap */,
+			);
+			path = Generated;
 			sourceTree = "<group>";
 		};
 		E10000000000000000000013 /* Views */ = {
@@ -102,8 +119,8 @@
 				E10000000000000000000028 /* AboutView.swift */,
 				E1000000000000000000002A /* HomeView.swift */,
 				E1000000000000000000002C /* OutlineSheet.swift */,
+				E10000000000000000000044 /* EnginePageView.swift */,
 				E1000000000000000000002E /* PagesSheet.swift */,
-				E10000000000000000000030 /* PDFKitView.swift */,
 				E10000000000000000000032 /* ViewerView.swift */,
 			);
 			path = Views;
@@ -116,6 +133,7 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = E1000000000000000000000A /* Build configuration list for PBXNativeTarget "PdfCraft" */;
 			buildPhases = (
+				E10000000000000000000046 /* Build Rust engine */,
 				E10000000000000000000006 /* Sources */,
 				E10000000000000000000007 /* Frameworks */,
 				E10000000000000000000008 /* Resources */,
@@ -173,6 +191,28 @@
 		};
 /* End PBXResourcesBuildPhase section */
 
+/* Begin PBXShellScriptBuildPhase section */
+		E10000000000000000000046 /* Build Rust engine */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+				"$(SRCROOT)/scripts/build-rust-engine.sh",
+			);
+			name = "Build Rust engine";
+			outputPaths = (
+				"$(SRCROOT)/engine-libs/$(PLATFORM_NAME)/libpdfcraft_android.a",
+				"$(SRCROOT)/engine-libs/$(PLATFORM_NAME)/link.resp",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/bash;
+			shellScript = "\"$SRCROOT/scripts/build-rust-engine.sh\" xcode\n";
+			showEnvVarsInLog = 0;
+		};
+/* End PBXShellScriptBuildPhase section */
+
 /* Begin PBXSourcesBuildPhase section */
 		E10000000000000000000006 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
@@ -181,12 +221,13 @@
 				E10000000000000000000021 /* PdfCraftApp.swift in Sources */,
 				E10000000000000000000023 /* LibraryStore.swift in Sources */,
 				E10000000000000000000025 /* OpenedPdf.swift in Sources */,
-				E10000000000000000000027 /* RustEngineBridge.swift in Sources */,
+				E10000000000000000000041 /* EngineHub.swift in Sources */,
+				E10000000000000000000043 /* pdfcraft_android.swift in Sources */,
 				E10000000000000000000029 /* AboutView.swift in Sources */,
 				E1000000000000000000002B /* HomeView.swift in Sources */,
 				E1000000000000000000002D /* OutlineSheet.swift in Sources */,
 				E1000000000000000000002F /* PagesSheet.swift in Sources */,
-				E10000000000000000000031 /* PDFKitView.swift in Sources */,
+				E10000000000000000000045 /* EnginePageView.swift in Sources */,
 				E10000000000000000000033 /* ViewerView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -247,7 +288,12 @@
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_PREVIEWS = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GENERATE_INFOPLIST_FILE = YES;
+				HEADER_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SRCROOT)/PdfCraft/Engine/Generated",
+				);
 				INFOPLIST_FILE = PdfCraft/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Laidfolio;
 				INFOPLIST_KEY_CFBundleName = Laidfolio;
@@ -262,6 +308,29 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 0.1.0;
+				OTHER_CFLAGS = (
+					"$(inherited)",
+					"-fmodule-map-file=$(SRCROOT)/PdfCraft/Engine/Generated/pdfcraft_androidFFI.modulemap",
+				);
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-force_load",
+					"$(SRCROOT)/engine-libs/$(PLATFORM_NAME)/libpdfcraft_android.a",
+					"-lc++",
+					"-liconv",
+					"-lresolv",
+					"-lobjc",
+					"-framework",
+					Security,
+					"-framework",
+					CoreFoundation,
+					"-framework",
+					SystemConfiguration,
+					"-framework",
+					Foundation,
+					"@$(SRCROOT)/engine-libs/$(PLATFORM_NAME)/link.resp",
+				);
+				OTHER_SWIFT_FLAGS = "$(inherited) -Xcc -fmodule-map-file=$(SRCROOT)/PdfCraft/Engine/Generated/pdfcraft_androidFFI.modulemap";
 				PRODUCT_BUNDLE_IDENTIFIER = app.laidfolio.ios;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTS_MACCATALYST = NO;
@@ -279,7 +348,12 @@
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_PREVIEWS = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GENERATE_INFOPLIST_FILE = YES;
+				HEADER_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SRCROOT)/PdfCraft/Engine/Generated",
+				);
 				INFOPLIST_FILE = PdfCraft/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Laidfolio;
 				INFOPLIST_KEY_CFBundleName = Laidfolio;
@@ -294,6 +368,29 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 0.1.0;
+				OTHER_CFLAGS = (
+					"$(inherited)",
+					"-fmodule-map-file=$(SRCROOT)/PdfCraft/Engine/Generated/pdfcraft_androidFFI.modulemap",
+				);
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-force_load",
+					"$(SRCROOT)/engine-libs/$(PLATFORM_NAME)/libpdfcraft_android.a",
+					"-lc++",
+					"-liconv",
+					"-lresolv",
+					"-lobjc",
+					"-framework",
+					Security,
+					"-framework",
+					CoreFoundation,
+					"-framework",
+					SystemConfiguration,
+					"-framework",
+					Foundation,
+					"@$(SRCROOT)/engine-libs/$(PLATFORM_NAME)/link.resp",
+				);
+				OTHER_SWIFT_FLAGS = "$(inherited) -Xcc -fmodule-map-file=$(SRCROOT)/PdfCraft/Engine/Generated/pdfcraft_androidFFI.modulemap";
 				PRODUCT_BUNDLE_IDENTIFIER = app.laidfolio.ios;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTS_MACCATALYST = NO;
