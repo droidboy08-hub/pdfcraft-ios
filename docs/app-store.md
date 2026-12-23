@@ -1,6 +1,6 @@
 # App Store checklist
 
-Do this on a Mac after the app runs on a device and you are happy with the reader.
+Do this on a Mac after the app runs on a device and you are happy with the reader. The store text should match the reader in the README: open, scroll, zoom, links, find, outline, thumbnails, and night mode, drawn by the PdfCraft engine.
 
 ## Account and signing
 
@@ -34,4 +34,4 @@ Review usually takes from a day to a few days. If they reject it, the message in
 
 ## Before you call it the full Android app
 
-This build is a reader on the PdfCraft engine: open, scroll, zoom, links, find, outline, thumbnails, and night mode. Comments, forms, editing, scan, and export are not screens in it yet. Describe the listing as what this build actually does.
+Leave comments, forms, signatures, editing, organize, scan, compress, export, and read aloud out of the description until those screens exist. They will call the same engine tools as the Android app. The listing should describe the reader this build actually ships.

@@ -1,6 +1,6 @@
 # Attribution
 
-The Swift sources in this repository are original and licensed under the MIT license in `LICENSE`. The app is named Laidfolio. That name is separate from the upstream project.
+The Swift sources in this repository are original and licensed under the MIT license in `LICENSE`. The app is named Laidfolio. That name is separate from the upstream project. The Apple PDFKit reader that was the first draft of this app has been removed. Pages are drawn by the engine described below.
 
 PdfCraft for Android, which this app follows in purpose, is published at <https://github.com/bearcraft-studios/pdfcraft-android> under MIT OR Apache-2.0. Its PDF engine comes from <https://github.com/storytold/pdfcraft>, also MIT OR Apache-2.0. No Kotlin or Rust source from those repositories is copied here. The app links the engine as a static library that Xcode builds from a separate checkout. The MIT license does not grant the name PdfCraft.
 

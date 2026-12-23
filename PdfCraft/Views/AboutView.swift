@@ -24,12 +24,12 @@ struct AboutView: View {
             }
 
             Section("Not in this build yet") {
-                Text("The page is drawn by the PdfCraft engine. Screens still to build on that engine: comments, forms, signatures, editing text, organizing pages, scan, compress, and export.")
+                Text("Pages come from the PdfCraft engine. Screens still to build on that engine: comments, forms, signatures, editing, organizing pages, scan, compress, export, and read aloud.")
                     .foregroundStyle(.secondary)
             }
 
             Section("Upstream") {
-                Text("The Android app and its Rust engine are separate open-source projects. This iOS app is a new SwiftUI reader, not a copy of the Kotlin code.")
+                Text("Laidfolio is the SwiftUI app. The PdfCraft engine is built from a separate checkout and linked into this app. The Android Kotlin sources are not part of this repository.")
                     .foregroundStyle(.secondary)
                 Link("PdfCraft for Android", destination: URL(string: "https://github.com/bearcraft-studios/pdfcraft-android")!)
                 Link("PdfCraft engine", destination: URL(string: "https://github.com/storytold/pdfcraft")!)
